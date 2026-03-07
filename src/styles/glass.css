@@ -1,0 +1,220 @@
+/**
+ * @file styles/glass.css
+ * @description iOS 26 "Liquid Glass" design system.
+ *
+ * This file contains all CSS for the frosted-glass side rail navigation,
+ * inspired by Apple's iOS 26 glassmorphism design language.
+ *
+ * KEY DESIGN PRINCIPLES:
+ * ──────────────────────
+ *   1. Backdrop blur: The glass is translucent, blurring content behind it
+ *   2. Inner refraction: Center brightness hotspot + edge shimmer
+ *   3. Magnetic hover: Buttons scale with spring-like easing
+ *   4. Tactile feedback: Press state squishes buttons for physical feel
+ *   5. Glass tooltips: Labels are also frosted, matching the system aesthetic
+ *
+ * The `backdrop-filter` property does the heavy lifting here.
+ * It applies graphical effects (blur, brightness, saturation)
+ * to the area BEHIND the element — this is what creates the
+ * frosted glass illusion.
+ *
+ * BROWSER SUPPORT:
+ *   ✓ Chrome 76+, Safari 9+, Edge 79+, Firefox 103+
+ *   The -webkit- prefix is included for Safari compatibility.
+ */
+
+/* ─── Glass Rail Container ──────────────────────────────────────── */
+
+.glass-rail {
+    position: relative;
+
+    /**
+   * Background opacity 0.35 = 65% transparent.
+   * This lets content show through while maintaining
+   * enough contrast for the icons to be readable.
+   */
+    background: rgba(255, 255, 255, 0.35);
+
+    /**
+   * Backdrop filter breakdown:
+   *   blur(40px)        → Heavy frosted glass effect
+   *   saturate(1.8)     → Makes blurred colors more vibrant
+   *   brightness(1.12)  → Slightly brighter than background (lens effect)
+   *   contrast(1.03)    → Subtle contrast boost (makes text pop through glass)
+   */
+    backdrop-filter: blur(40px) saturate(1.8) brightness(1.12) contrast(1.03);
+    -webkit-backdrop-filter: blur(40px) saturate(1.8) brightness(1.12) contrast(1.03);
+
+    border: 1px solid rgba(255, 255, 255, 0.65);
+
+    /**
+   * Layered shadows create depth:
+   *   1. Outer: Soft diffused shadow for floating effect
+   *   2. Inset edge: Thin white highlight (glass edge catch)
+   *   3. Inset top: Brighter top edge (overhead light simulation)
+   */
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.08),
+        0 0 0 0.5px rgba(255, 255, 255, 0.8) inset,
+        0 1px 0 rgba(255, 255, 255, 0.9) inset;
+
+    border-radius: 28px;
+    padding: 8px;
+}
+
+/* ─── Inner Refraction Glow ─────────────────────────────────────── */
+
+/**
+ * Creates a radial brightness hotspot in the center of the glass pill.
+ * This simulates light focusing through a curved glass surface,
+ * like looking through a thick lens.
+ */
+.glass-rail::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+    background: radial-gradient(ellipse at 50% 50%,
+            rgba(255, 255, 255, 0.22) 0%,
+            rgba(255, 255, 255, 0.06) 50%,
+            transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ─── Edge Refraction Shimmer ───────────────────────────────────── */
+
+/**
+ * A directional gradient (145° angle) that simulates light
+ * refracting along the pill's curved edge. The top-left is
+ * brighter (as if lit from above-left), the bottom-right
+ * catches a subtler secondary highlight.
+ */
+.glass-rail::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 29px;
+    background: linear-gradient(145deg,
+            rgba(255, 255, 255, 0.55) 0%,
+            transparent 35%,
+            transparent 65%,
+            rgba(255, 255, 255, 0.25) 100%);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+}
+
+/* ─── Glass Button ──────────────────────────────────────────────── */
+
+/**
+ * Each nav icon button inside the pill.
+ * z-index: 1 ensures buttons render above the ::before/::after layers.
+ */
+.glass-btn {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: rgba(0, 0, 0, 0.4);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+
+    /**
+   * MAGNETIC HOVER TRANSITION:
+   * cubic-bezier(0.34, 1.56, 0.64, 1) = "spring" easing
+   *
+   * The curve overshoots 1.0 (1.56 at peak), creating a
+   * bounce/snap effect similar to iOS button interactions.
+   * Breaking down: fast start → overshoot → settle.
+   */
+    transition:
+        transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.3s ease,
+        color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+/**
+ * Hover: Button magnifies by 18%, darkens in color, and gains
+ * a subtle inset shadow for a "pressed into the glass" look.
+ */
+.glass-btn:hover {
+    transform: scale(1.18);
+    color: rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.06);
+    box-shadow:
+        0 0 16px rgba(0, 0, 0, 0.06),
+        0 0 0 1px rgba(0, 0, 0, 0.04) inset;
+}
+
+/**
+ * Active (press): Squishes to 92% for tactile feedback.
+ * The faster transition (0.1s) makes the press feel immediate.
+ */
+.glass-btn:active {
+    transform: scale(0.92);
+    background: rgba(0, 0, 0, 0.1);
+    transition: transform 0.1s ease;
+}
+
+/* ─── Glass Tooltip ─────────────────────────────────────────────── */
+
+/**
+ * Labels that appear beside each button on hover.
+ * They slide in from the left with a spring easing
+ * and have their own frosted backdrop.
+ */
+.glass-tooltip {
+    position: absolute;
+    left: 54px;
+
+    /* Frosted dark glass for contrast against light page */
+    background: rgba(30, 30, 30, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    color: white;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 8px;
+
+    /* Hidden by default, slides in on hover */
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/**
+ * Show tooltip on button hover:
+ * Fades in and slides right into position.
+ */
+.glass-btn:hover .glass-tooltip {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* ─── Button Separator ──────────────────────────────────────────── */
+
+/**
+ * Thin subtle dividers between buttons, similar to
+ * iOS grouped controls. Nearly invisible (6% opacity)
+ * but adds visual structure.
+ */
+.glass-separator {
+    position: relative;
+    z-index: 1;
+    width: 20px;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.06);
+    margin: 2px auto;
+    border-radius: 1px;
+}

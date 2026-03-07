@@ -1,0 +1,36 @@
+{
+    "compilerOptions": {
+        /* ── Language & Environment ── */
+        "target": "ES2020",
+        "lib": [
+            "ES2020",
+            "DOM",
+            "DOM.Iterable"
+        ],
+        "jsx": "react-jsx",
+        "useDefineForClassFields": true,
+        /* ── Module Resolution ── */
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "allowImportingTsExtensions": true,
+        "isolatedModules": true,
+        "moduleDetection": "force",
+        "noEmit": true,
+        /* ── Type Safety ──
+     * strict: true enables a suite of strict checks:
+     *   - strictNullChecks (no implicit null/undefined)
+     *   - strictFunctionTypes (parameter contravariance)
+     *   - noImplicitAny (every variable must have a type)
+     *   - strictBindCallApply (type-safe call/bind/apply)
+     * These catch bugs at compile time instead of runtime.
+     */
+        "strict": true,
+        "noUnusedLocals": false,
+        "noUnusedParameters": false,
+        "noFallthroughCasesInSwitch": true,
+        "skipLibCheck": true
+    },
+    "include": [
+        "src"
+    ]
+}
