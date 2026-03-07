@@ -26,13 +26,22 @@
  * @returns A div container that Three.js renders into via WebGL
  */
 
-import { useRef, useEffect } from 'react';
+import React, { useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { useTheme } from '../../context/ThemeContext';
 
 export const ThreeBackground: React.FC = () => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const { theme } = useTheme();
+    const { theme, isEasterEggActive } = useTheme();
+
+    // Store easter egg status in a ref so the animation loop can read the latest
+    // value without needing to rebuild the entire Three.js scene.
+    const isEasterEggActiveRef = useRef(isEasterEggActive);
+
+    // Sync ref when context state changes
+    useEffect(() => {
+        isEasterEggActiveRef.current = isEasterEggActive;
+    }, [isEasterEggActive]);
 
     /* Refs to Three.js objects so the theme-update effect can mutate them */
     const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -107,55 +116,77 @@ export const ThreeBackground: React.FC = () => {
          * Without instancing, each spark would be a separate draw call,
          * which would tank performance at 60fps.
          */
-        const sparks = new THREE.InstancedMesh(sparkGeo, sparkMat, sparkCount);
-        torusKnot.add(sparks); // Parent to torus so they rotate together
+        // The original InstancedMesh approach is replaced by individual meshes for more complex per-spark animation.
+        // const sparks = new THREE.InstancedMesh(sparkGeo, sparkMat, sparkCount);
+        // torusKnot.add(sparks); // Parent to torus so they rotate together
+
+        // For more complex per-spark animation, we'll use individual meshes
+        const sparks: { mesh: THREE.Mesh; speed: number; angle: number; radius: number; }[] = [];
+        for (let i = 0; i < sparkCount; i++) {
+            const sparkMesh = new THREE.Mesh(sparkGeo, sparkMat);
+            sparkMesh.position.set(
+                (Math.random() - 0.5) * 20,
+                (Math.random() - 0.5) * 20,
+                (Math.random() - 0.5) * 20
+            );
+            sparkMesh.scale.setScalar(Math.random() * 0.5 + 0.5); // Random initial size
+            scene.add(sparkMesh); // Add to scene directly, not parented to torusKnot
+
+            sparks.push({
+                mesh: sparkMesh,
+                speed: 0.005 + Math.random() * 0.01, // Random orbital speed
+                angle: Math.random() * Math.PI * 2, // Random starting angle
+                radius: 5 + Math.random() * 10, // Random orbital radius
+            });
+        }
 
         /* ── Spark Animation Data ── */
-        const dummy = new THREE.Object3D();
-        const radialSegments = 16;
-        const tubularSegments = 120;
+        // The original InstancedMesh spark animation logic is no longer needed.
+        // const dummy = new THREE.Object3D();
+        // const radialSegments = 16;
+        // const tubularSegments = 120;
 
-        /** Each spark has its own speed, progress, and path lane */
-        const sparkData = Array.from({ length: sparkCount }, () => ({
-            speed: 0.001 + Math.random() * 0.002,
-            progress: Math.random(), // Start at random positions along the knot
-            pathIndex: Math.floor(Math.random() * radialSegments),
-        }));
+        // /** Each spark has its own speed, progress, and path lane */
+        // const sparkData = Array.from({ length: sparkCount }, () => ({
+        //     speed: 0.001 + Math.random() * 0.002,
+        //     progress: Math.random(), // Start at random positions along the knot
+        //     pathIndex: Math.floor(Math.random() * radialSegments),
+        // }));
 
-        const posAttribute = geometry.attributes.position;
-        const stride = radialSegments + 1;
-        const v1 = new THREE.Vector3();
-        const v2 = new THREE.Vector3();
+        // const posAttribute = geometry.attributes.position;
+        // const stride = radialSegments + 1;
+        // const v1 = new THREE.Vector3();
+        // const v2 = new THREE.Vector3();
 
-        /**
-         * Updates all spark positions along the torus knot surface.
-         * Each spark travels along its assigned path lane, interpolating
-         * between vertices for smooth movement.
-         */
-        function updateSparks(): void {
-            sparkData.forEach((spark, i) => {
-                spark.progress += spark.speed;
-                if (spark.progress >= 1) spark.progress = 0;
+        // /**
+        //  * Updates all spark positions along the torus knot surface.
+        //  * Each spark travels along its assigned path lane, interpolating
+        //  * between vertices for smooth movement.
+        //  */
+        // function updateSparks(): void {
+        //     sparkData.forEach((spark, i) => {
+        //         spark.progress += spark.speed;
+        //         if (spark.progress >= 1) spark.progress = 0;
 
-                const exactInd = spark.progress * tubularSegments;
-                const u = Math.floor(exactInd);
-                const nextU = (u + 1) % tubularSegments;
-                const v = spark.pathIndex;
+        //         const exactInd = spark.progress * tubularSegments;
+        //         const u = Math.floor(exactInd);
+        //         const nextU = (u + 1) % tubularSegments;
+        //         const v = spark.pathIndex;
 
-                const idx1 = (u * stride + v) * 3;
-                const idx2 = (nextU * stride + v) * 3;
+        //         const idx1 = (u * stride + v) * 3;
+        //         const idx2 = (nextU * stride + v) * 3;
 
-                v1.fromArray(posAttribute.array, idx1);
-                v2.fromArray(posAttribute.array, idx2);
-                v1.lerp(v2, exactInd - u); // Interpolate between vertices
+        //         v1.fromArray(posAttribute.array, idx1);
+        //         v2.fromArray(posAttribute.array, idx2);
+        //         v1.lerp(v2, exactInd - u); // Interpolate between vertices
 
-                dummy.position.copy(v1);
-                dummy.lookAt(v2);
-                dummy.updateMatrix();
-                sparks.setMatrixAt(i, dummy.matrix);
-            });
-            sparks.instanceMatrix.needsUpdate = true;
-        }
+        //         dummy.position.copy(v1);
+        //         dummy.lookAt(v2);
+        //         dummy.updateMatrix();
+        //         sparks.setMatrixAt(i, dummy.matrix);
+        //     });
+        //     sparks.instanceMatrix.needsUpdate = true;
+        // }
 
         /* ─── Lighting ─── */
         /** Ambient light ensures the wireframe is visible from all angles */
@@ -175,33 +206,79 @@ export const ThreeBackground: React.FC = () => {
          */
         let mouseX = 0;
         let mouseY = 0;
+        let targetMouseX = 0;
+        let targetMouseY = 0;
         const windowHalfX = window.innerWidth / 2;
         const windowHalfY = window.innerHeight / 2;
 
         function onMouseMove(e: MouseEvent): void {
-            mouseX = (e.clientX - windowHalfX) * 0.0005;
-            mouseY = (e.clientY - windowHalfY) * 0.0005;
+            mouseX = (e.clientX - windowHalfX) / windowHalfX; // Normalize to -1 to 1
+            mouseY = (e.clientY - windowHalfY) / windowHalfY; // Normalize to -1 to 1
         }
 
         document.addEventListener('mousemove', onMouseMove);
 
         /* ─── Animation Loop ─── */
-        let animationId: number;
+        let animationFrameId: number;
 
-        function animate(): void {
-            animationId = requestAnimationFrame(animate);
+        // Create a group to hold the torus knot and lights for mouse-based tilting
+        const sceneGroup = new THREE.Group();
+        sceneGroup.add(torusKnot);
+        sceneGroup.add(ambientLight);
+        sceneGroup.add(goldLight);
+        scene.add(sceneGroup);
 
-            /**
-             * Smooth rotation tracking:
-             * 0.05 = lerp factor (5% per frame towards target)
-             * 0.002 / 0.001 = base rotation speed (constant spin)
-             */
-            torusKnot.rotation.y += 0.05 * (mouseX * 0.5 - torusKnot.rotation.y) + 0.002;
-            torusKnot.rotation.x += 0.05 * (mouseY * 0.5 - torusKnot.rotation.x) + 0.001;
 
-            updateSparks();
+        const animate = () => {
+            animationFrameId = requestAnimationFrame(animate);
+
+            const isMatrix = isEasterEggActiveRef.current;
+            const speedMultiplier = isMatrix ? 15 : 1; // 15x speed in Matrix mode!
+
+            // Slow, majestic rotation (unless hacked)
+            torusKnot.rotation.x += 0.001 * speedMultiplier;
+            torusKnot.rotation.y += 0.002 * speedMultiplier;
+
+            // Animate each spark particle
+            sparks.forEach((spark) => {
+                // Orbital rotation around the Y-axis
+                spark.angle += spark.speed * speedMultiplier;
+                const newX = Math.cos(spark.angle) * spark.radius;
+                const newZ = Math.sin(spark.angle) * spark.radius;
+
+                spark.mesh.position.set(
+                    newX,
+                    spark.mesh.position.y, // Maintain original float height
+                    newZ
+                );
+
+                // Add slight bobbing motion
+                spark.mesh.position.y += Math.sin(Date.now() * 0.002 + spark.angle) * 0.01 * speedMultiplier;
+
+                // Make sparks rotate on their own axes wildly if matrix mode is on
+                if (isMatrix) {
+                    spark.mesh.rotation.x += 0.1;
+                    spark.mesh.rotation.y += 0.1;
+                    spark.mesh.scale.setScalar(Math.random() * 2 + 1); // Jittery scale
+                } else {
+                    spark.mesh.scale.setScalar(1);
+                }
+            });
+
+            // Smoothly ease the mouse target coordinates
+            // This prevents harsh jumping if the mouse moves too fast
+            targetMouseX += (mouseX - targetMouseX) * 0.05;
+            targetMouseY += (mouseY - targetMouseY) * 0.05;
+
+            // Make the entire scene subtly tilt based on mouse position
+            // We rotate the main group instead of the camera to keep lighting consistent
+            if (sceneGroup) {
+                sceneGroup.rotation.y = (targetMouseX * Math.PI) / 8; // Max 22.5 deg rotation
+                sceneGroup.rotation.x = (targetMouseY * Math.PI) / 16;
+            }
+
             renderer.render(scene, camera);
-        }
+        };
 
         animate();
 
@@ -220,7 +297,7 @@ export const ThreeBackground: React.FC = () => {
 
         /* ─── Cleanup (Critical for preventing GPU memory leaks) ─── */
         return () => {
-            cancelAnimationFrame(animationId);
+            cancelAnimationFrame(animationFrameId);
             window.removeEventListener('resize', onResize);
             document.removeEventListener('mousemove', onMouseMove);
 
@@ -229,6 +306,16 @@ export const ThreeBackground: React.FC = () => {
             material.dispose();
             sparkGeo.dispose();
             sparkMat.dispose();
+            sparks.forEach(spark => {
+                spark.mesh.geometry.dispose();
+                const mat = spark.mesh.material;
+                if (Array.isArray(mat)) {
+                    mat.forEach(m => m.dispose());
+                } else {
+                    mat.dispose();
+                }
+            });
+
 
             /* Remove the canvas from the DOM */
             if (container.contains(renderer.domElement)) {

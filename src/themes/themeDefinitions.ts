@@ -83,4 +83,16 @@ export const themes: ThemeDefinition[] = [
             sparkColor: 0x00d4ff, lightColor: 0x00ff41,
         },
     },
+    {
+        id: 'matrix',
+        name: 'The Matrix',
+        description: 'Wake up, Neo...',
+        preview: { bg: '#000000', accent: '#00ff00', text: '#00ff00' },
+        three: {
+            clearColor: 0x000000, clearAlpha: 1,
+            fogColor: 0x002200, fogDensity: 0.005,
+            wireframeColor: 0x00ff00, wireframeOpacity: 0.8,
+            sparkColor: 0xffffff, lightColor: 0x00ff00,
+        },
+    },
 ];

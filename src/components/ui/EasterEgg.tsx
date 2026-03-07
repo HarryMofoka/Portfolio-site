@@ -8,13 +8,21 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Terminal, X, Code2, Coffee, Bug } from 'lucide-react';
 import { useKonamiCode } from '../../hooks/useKonamiCode';
+import { useTheme } from '../../context/ThemeContext';
 
 export const EasterEgg: React.FC = () => {
+    const { setEasterEggActive } = useTheme();
     const [isActive, setIsActive] = useState(false);
 
     useKonamiCode(() => {
         setIsActive(true);
+        setEasterEggActive(true);
     });
+
+    const handleClose = () => {
+        setIsActive(false);
+        setEasterEggActive(false);
+    };
 
     return (
         <AnimatePresence>
@@ -25,7 +33,7 @@ export const EasterEgg: React.FC = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        onClick={() => setIsActive(false)}
+                        onClick={handleClose}
                         className="absolute inset-0 bg-neutral-950/80 backdrop-blur-md"
                     />
 
@@ -43,7 +51,7 @@ export const EasterEgg: React.FC = () => {
                                 <span className="text-xs font-bold tracking-widest uppercase">Secret System Access</span>
                             </div>
                             <button
-                                onClick={() => setIsActive(false)}
+                                onClick={handleClose}
                                 className="p-1 text-neutral-500 hover:text-white transition-colors rounded-lg hover:bg-neutral-800"
                             >
                                 <X className="w-4 h-4" />

@@ -15,6 +15,8 @@ import { themes, type ThemeDefinition } from '../themes/themeDefinitions';
 interface ThemeContextValue {
     theme: ThemeDefinition;
     setThemeById: (id: string) => void;
+    isEasterEggActive: boolean;
+    setEasterEggActive: (active: boolean) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -27,7 +29,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         catch { return 'light'; }
     });
 
-    const theme = themes.find((t) => t.id === themeId) ?? themes[0];
+    const [isEasterEggActive, setEasterEggActive] = useState(false);
+
+    // If easter egg is active, force the matrix theme.
+    // Otherwise, use the saved theme (or default to light).
+    const theme = isEasterEggActive
+        ? (themes.find((t) => t.id === 'matrix') ?? themes[0])
+        : (themes.find((t) => t.id === themeId) ?? themes[0]);
 
     const setThemeById = useCallback((id: string) => {
         setThemeId(id);
@@ -40,7 +48,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }, [theme.id]);
 
     return (
-        <ThemeContext.Provider value={{ theme, setThemeById }}>
+        <ThemeContext.Provider value={{ theme, setThemeById, isEasterEggActive, setEasterEggActive }}>
             {children}
         </ThemeContext.Provider>
     );
