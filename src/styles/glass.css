@@ -162,6 +162,12 @@
     transition: transform 0.1s ease;
 }
 
+/** Active route indicator — filled background to show current page */
+.glass-btn-active {
+    color: rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.08);
+}
+
 /* ─── Glass Tooltip ─────────────────────────────────────────────── */
 
 /**

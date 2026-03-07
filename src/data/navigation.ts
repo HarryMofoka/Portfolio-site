@@ -26,25 +26,25 @@ export const sideRailItems: NavItem[] = [
     {
         id: 'home',
         label: 'Home',
-        href: 'hero',
+        href: '/',
         icon: 'Home',
     },
     {
         id: 'work',
         label: 'Work',
-        href: 'work',
+        href: '/work',
         icon: 'Briefcase',
     },
     {
         id: 'about',
         label: 'About',
-        href: 'about',
+        href: '/about',
         icon: 'User',
     },
     {
         id: 'contact',
         label: 'Contact',
-        href: 'contact',
+        href: '/contact',
         icon: 'Mail',
     },
 ];
