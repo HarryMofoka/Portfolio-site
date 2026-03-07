@@ -28,6 +28,7 @@ import { AboutPage } from './pages/AboutPage';
 import { WorkPage } from './pages/WorkPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { ContactPage } from './pages/ContactPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 const App: React.FC = () => (
     <ThemeProvider>
@@ -39,6 +40,8 @@ const App: React.FC = () => (
                     <Route path="/work" element={<WorkPage />} />
                     <Route path="/services" element={<ServicesPage />} />
                     <Route path="/contact" element={<ContactPage />} />
+                    {/* Catch-all 404 route */}
+                    <Route path="*" element={<NotFoundPage />} />
                 </Route>
             </Routes>
         </BrowserRouter>
