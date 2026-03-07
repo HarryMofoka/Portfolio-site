@@ -11,9 +11,10 @@ import { ArrowRight } from 'lucide-react';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { ProjectCard } from '../components/ui/ProjectCard';
 import { projects } from '../data/projects';
+import { AnimatedPage } from '../components/layout/AnimatedPage';
 
 export const WorkPage: React.FC = () => (
-    <>
+    <AnimatedPage>
         {/* ── Page Header ── */}
         <section className="px-6 sm:px-8 py-20 bg-white border-b border-neutral-200">
             <div className="max-w-6xl mx-auto">
@@ -62,5 +63,5 @@ export const WorkPage: React.FC = () => (
                 </div>
             </div>
         </section>
-    </>
+    </AnimatedPage>
 );

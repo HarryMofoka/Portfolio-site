@@ -8,6 +8,7 @@
 
 import React from 'react';
 import { Linkedin, Mail, Github, MapPin, Clock, Coffee } from 'lucide-react';
+import { AnimatedPage } from '../components/layout/AnimatedPage';
 
 const CONTACT_METHODS = [
     {
@@ -44,7 +45,7 @@ const FAQS = [
 ] as const;
 
 export const ContactPage: React.FC = () => (
-    <>
+    <AnimatedPage>
         {/* ── Hero ── */}
         <section className="px-6 sm:px-8 py-24 bg-white border-b border-neutral-200">
             <div className="max-w-4xl mx-auto text-center">
@@ -119,5 +120,5 @@ export const ContactPage: React.FC = () => (
                 </div>
             </div>
         </section>
-    </>
+    </AnimatedPage>
 );

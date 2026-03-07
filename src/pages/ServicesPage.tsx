@@ -12,6 +12,7 @@ import { Quote, ArrowRight, MessageCircle, Pencil, Code2, Rocket } from 'lucide-
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { ServiceCard } from '../components/ui/ServiceCard';
 import { services } from '../data/services';
+import { AnimatedPage } from '../components/layout/AnimatedPage';
 
 const PROCESS_STEPS = [
     { icon: MessageCircle, title: 'Discovery', description: "We chat about what you need. I ask annoying questions. You realize you hadn't thought of half this stuff." },
@@ -21,7 +22,7 @@ const PROCESS_STEPS = [
 ] as const;
 
 export const ServicesPage: React.FC = () => (
-    <>
+    <AnimatedPage>
         {/* ── Page Header ── */}
         <section className="px-6 sm:px-8 py-20 bg-white border-b border-neutral-200">
             <div className="max-w-6xl mx-auto">
@@ -98,5 +99,5 @@ export const ServicesPage: React.FC = () => (
                 </Link>
             </div>
         </section>
-    </>
+    </AnimatedPage>
 );

@@ -16,6 +16,7 @@
 
 import React, { useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
 import { Navbar } from './Navbar';
 import { SideRail } from './SideRail';
 import { Footer } from './Footer';
@@ -24,26 +25,31 @@ import { useLensMagnify } from '../../hooks/useLensMagnify';
 
 export const Layout: React.FC = () => {
     const sideRailRef = useRef<HTMLElement>(null);
-    const { pathname } = useLocation();
+    const location = useLocation();
 
     useLensMagnify(sideRailRef);
 
     /**
      * Scroll to top on every navigation.
-     * Without this, navigating from a scrolled page keeps the scroll position.
+     * We delay this slightly (100ms) so it doesn't jump while the
+     * old page is animating out.
      */
     React.useEffect(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, [pathname]);
+        setTimeout(() => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 100);
+    }, [location.pathname]);
 
     return (
         <div className="bg-white text-neutral-900 antialiased min-h-screen">
             <Navbar />
             <SideRail ref={sideRailRef} />
 
-            {/* Page content — each route renders here */}
-            <main id="main-content" className="relative z-20 bg-white pt-20">
-                <Outlet />
+            {/* Page content — wrapped in AnimatePresence for transitions */}
+            <main id="main-content" className="relative z-20 bg-white pt-20 overflow-hidden">
+                <AnimatePresence mode="wait">
+                    <Outlet key={location.pathname} />
+                </AnimatePresence>
             </main>
 
             <Footer />

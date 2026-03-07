@@ -12,6 +12,7 @@ import { ArrowRight, Calendar, Code2, Rocket, Share2 } from 'lucide-react';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { PhilosophyCard } from '../components/ui/PhilosophyCard';
 import { philosophyItems } from '../data/philosophy';
+import { AnimatedPage } from '../components/layout/AnimatedPage';
 
 const TIMELINE = [
     { year: '2022', title: 'Started the Journey', description: 'Opened VS Code for the first time. Closed it. Opened it again. Still here.' },
@@ -27,7 +28,7 @@ const SKILLS = [
 ];
 
 export const AboutPage: React.FC = () => (
-    <>
+    <AnimatedPage>
         {/* ── Hero Banner ── */}
         <section className="px-6 sm:px-8 py-20 bg-white border-b border-neutral-200">
             <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -137,5 +138,5 @@ export const AboutPage: React.FC = () => (
                 </div>
             </div>
         </section>
-    </>
+    </AnimatedPage>
 );

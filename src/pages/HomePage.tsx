@@ -11,6 +11,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Briefcase, User, Zap } from 'lucide-react';
 import { ThreeBackground } from '../components/three/ThreeBackground';
+import { AnimatedPage } from '../components/layout/AnimatedPage';
 
 const TEASERS = [
     {
@@ -37,7 +38,7 @@ const TEASERS = [
 ] as const;
 
 export const HomePage: React.FC = () => (
-    <>
+    <AnimatedPage>
         {/* ── Hero Section ── */}
         <section className="relative w-full h-screen flex flex-col justify-between p-6 sm:p-12 -mt-20 pointer-events-none overflow-hidden bg-white">
             <ThreeBackground />
@@ -97,5 +98,5 @@ export const HomePage: React.FC = () => (
                 </div>
             </div>
         </section>
-    </>
+    </AnimatedPage>
 );
