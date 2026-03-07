@@ -23,3 +23,6 @@ npm-debug.log*
 
 # Backup of the original static HTML
 *.bak
+
+# Documentation
+project-details.txt

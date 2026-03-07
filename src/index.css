@@ -106,12 +106,25 @@ html[data-theme="matrix"] body {
   color: #00ff41 !important;
 }
 
-html[data-theme="matrix"] * {
+html[data-theme="matrix"] .border-black,
+html[data-theme="matrix"] .border-white,
+html[data-theme="matrix"] .border-neutral-50,
+html[data-theme="matrix"] .border-neutral-100,
+html[data-theme="matrix"] .border-neutral-200,
+html[data-theme="matrix"] .border-neutral-300,
+html[data-theme="matrix"] .border-neutral-400,
+html[data-theme="matrix"] .border-neutral-500,
+html[data-theme="matrix"] .border-neutral-600,
+html[data-theme="matrix"] .border-neutral-700,
+html[data-theme="matrix"] .border-neutral-800,
+html[data-theme="matrix"] .border-neutral-900,
+html[data-theme="matrix"] .border-neutral-950 {
   border-color: #00ff41 !important;
 }
 
 /* Strip all background colors from structural elements so rain shows through */
 html[data-theme="matrix"] .bg-white,
+html[data-theme="matrix"] .bg-black,
 html[data-theme="matrix"] .bg-neutral-50,
 html[data-theme="matrix"] .bg-neutral-100,
 html[data-theme="matrix"] .bg-neutral-200,
@@ -128,6 +141,8 @@ html[data-theme="matrix"] main {
 }
 
 /* Force text colors to terminal green */
+html[data-theme="matrix"] .text-black,
+html[data-theme="matrix"] .text-neutral-950,
 html[data-theme="matrix"] .text-neutral-900,
 html[data-theme="matrix"] .text-neutral-800,
 html[data-theme="matrix"] .text-neutral-700,
