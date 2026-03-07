@@ -7,8 +7,9 @@
  */
 
 import React from 'react';
-import { Linkedin, Mail, Github, MapPin, Clock, Coffee } from 'lucide-react';
+import { Linkedin, Mail, Github, MapPin, Coffee } from 'lucide-react';
 import { AnimatedPage } from '../components/layout/AnimatedPage';
+import { LiveStatusBadge } from '../components/ui/LiveStatusBadge';
 
 const CONTACT_METHODS = [
     {
@@ -61,9 +62,7 @@ export const ContactPage: React.FC = () => (
                     <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-100 text-neutral-600 text-xs font-mono">
                         <MapPin className="w-3 h-3" /> South Africa
                     </span>
-                    <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-100 text-neutral-600 text-xs font-mono">
-                        <Clock className="w-3 h-3" /> GMT+2
-                    </span>
+                    <LiveStatusBadge />
                     <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-50 text-green-700 text-xs font-mono border border-green-200">
                         <span className="relative flex h-2 w-2">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
