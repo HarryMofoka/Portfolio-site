@@ -12,7 +12,7 @@
  */
 
 import React from 'react';
-import { LiveStatusBadge } from '../components/ui/LiveStatusBadge';
+import { LiveStatusBadge } from '../ui/LiveStatusBadge';
 
 /** Social media links rendered in the footer navigation */
 const SOCIAL_LINKS = [
