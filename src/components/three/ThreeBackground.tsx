@@ -28,23 +28,26 @@
 
 import { useRef, useEffect } from 'react';
 import * as THREE from 'three';
+import { useTheme } from '../../context/ThemeContext';
 
 export const ThreeBackground: React.FC = () => {
-    /** Ref to the DOM element that will host the Three.js canvas */
     const containerRef = useRef<HTMLDivElement>(null);
+    const { theme } = useTheme();
+
+    /* Refs to Three.js objects so the theme-update effect can mutate them */
+    const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+    const sceneRef = useRef<THREE.Scene | null>(null);
+    const materialRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+    const sparkMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
+    const lightRef = useRef<THREE.PointLight | null>(null);
 
     useEffect(() => {
         const container = containerRef.current;
         if (!container) return;
 
-        /* ─── Scene Setup ─── */
         const scene = new THREE.Scene();
-        /**
-         * Exponential fog matched to white background (0xffffff).
-         * Density of 0.002 gently fades distant objects, adding depth
-         * without making the wireframe disappear entirely.
-         */
-        scene.fog = new THREE.FogExp2(0xffffff, 0.002);
+        scene.fog = new THREE.FogExp2(theme.three.fogColor, theme.three.fogDensity);
+        sceneRef.current = scene;
 
         let width = container.clientWidth;
         let height = container.clientHeight;
@@ -53,11 +56,11 @@ export const ThreeBackground: React.FC = () => {
         const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
         camera.position.z = 30; // Pull back to see the full torus knot
 
-        /* WebGL renderer with anti-aliasing for smooth wireframe edges */
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(width, height);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Cap at 2x
-        renderer.setClearColor(0xffffff, 1); // Match page background
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setClearColor(theme.three.clearColor, theme.three.clearAlpha);
+        rendererRef.current = renderer;
 
         container.appendChild(renderer.domElement);
 
@@ -71,20 +74,16 @@ export const ThreeBackground: React.FC = () => {
          */
         const geometry = new THREE.TorusKnotGeometry(9, 2.5, 120, 16);
 
-        /**
-         * MeshPhysicalMaterial in wireframe mode creates the signature
-         * technical/architectural look. Low opacity (0.3) keeps it subtle
-         * so it doesn't overpower the page content.
-         */
         const material = new THREE.MeshPhysicalMaterial({
-            color: 0x888888,
+            color: theme.three.wireframeColor,
             emissive: 0x000000,
             metalness: 0.5,
             roughness: 0.1,
             wireframe: true,
             transparent: true,
-            opacity: 0.3,
+            opacity: theme.three.wireframeOpacity,
         });
+        materialRef.current = material;
 
         const torusKnot = new THREE.Mesh(geometry, material);
         scene.add(torusKnot);
@@ -94,13 +93,14 @@ export const ThreeBackground: React.FC = () => {
         /** Small triangle geometry (3 segments) renders faster than circles */
         const sparkGeo = new THREE.CircleGeometry(0.15, 3);
         const sparkMat = new THREE.MeshBasicMaterial({
-            color: 0xd4af37, // Gold color
+            color: theme.three.sparkColor,
             side: THREE.DoubleSide,
             blending: THREE.NormalBlending,
             transparent: true,
             opacity: 1,
-            depthTest: false, // Always visible, even "inside" the wireframe
+            depthTest: false,
         });
+        sparkMatRef.current = sparkMat;
 
         /**
          * InstancedMesh renders all 100 sparks in a SINGLE draw call.
@@ -162,10 +162,10 @@ export const ThreeBackground: React.FC = () => {
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
         scene.add(ambientLight);
 
-        /** Gold-tinted point light adds warm highlights matching the spark color */
-        const goldLight = new THREE.PointLight(0xd4af37, 1, 50);
+        const goldLight = new THREE.PointLight(theme.three.lightColor, 1, 50);
         goldLight.position.set(10, 10, 10);
         scene.add(goldLight);
+        lightRef.current = goldLight;
 
         /* ─── Mouse Interaction ─── */
         /**
@@ -236,11 +236,26 @@ export const ThreeBackground: React.FC = () => {
             }
             renderer.dispose();
         };
-    }, []); // Empty deps = run once on mount
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps -- init once
 
     /**
-     * The container div has id="canvas-container" so the CSS in index.css
-     * can position it absolutely within the hero section.
+     * THEME REACTIVITY:
+     * When the user switches theme, update Three.js colors in-place
+     * (no scene recreation needed — just mutate material/light properties).
      */
+    useEffect(() => {
+        const t = theme.three;
+        rendererRef.current?.setClearColor(t.clearColor, t.clearAlpha);
+        if (sceneRef.current?.fog) {
+            (sceneRef.current.fog as THREE.FogExp2).color.setHex(t.fogColor);
+        }
+        if (materialRef.current) {
+            materialRef.current.color.setHex(t.wireframeColor);
+            materialRef.current.opacity = t.wireframeOpacity;
+        }
+        if (sparkMatRef.current) sparkMatRef.current.color.setHex(t.sparkColor);
+        if (lightRef.current) lightRef.current.color.setHex(t.lightColor);
+    }, [theme]);
+
     return <div ref={containerRef} id="canvas-container" />;
 };

@@ -39,6 +39,10 @@
 
 import React, { useRef } from 'react';
 
+/* ── Theme System ── */
+import { ThemeProvider } from './context/ThemeContext';
+import { ThemeSwitcher } from './components/ui/ThemeSwitcher';
+
 /* ── Layout Components ── */
 import { Hero } from './components/layout/Hero';
 import { SideRail } from './components/layout/SideRail';
@@ -71,28 +75,25 @@ const App: React.FC = () => {
     useLensMagnify(sideRailRef);
 
     return (
-        /**
-         * Outermost container with Tailwind's antialiased text rendering
-         * for crisper font rendering on modern screens.
-         */
-        <div className="bg-white text-neutral-900 antialiased">
-            {/* ── Hero: Full-screen header with 3D background ── */}
-            <Hero />
+        <ThemeProvider>
+            <div className="bg-white text-neutral-900 antialiased min-h-screen">
+                <Hero />
+                <SideRail ref={sideRailRef} />
 
-            {/* ── Side Rail: iOS 26 glass navigation (lg+ only) ── */}
-            <SideRail ref={sideRailRef} />
+                <main id="main-content" className="relative z-20 bg-white">
+                    <AboutSection />
+                    <ServicesSection />
+                    <ProjectsSection />
+                    <TestimonialSection />
+                    <PhilosophySection />
+                    <ContactSection />
+                    <Footer />
+                </main>
 
-            {/* ── Main Content: All page sections ── */}
-            <main id="main-content" className="relative z-20 bg-white">
-                <AboutSection />
-                <ServicesSection />
-                <ProjectsSection />
-                <TestimonialSection />
-                <PhilosophySection />
-                <ContactSection />
-                <Footer />
-            </main>
-        </div>
+                {/* Floating theme picker — bottom-right corner */}
+                <ThemeSwitcher />
+            </div>
+        </ThemeProvider>
     );
 };
 

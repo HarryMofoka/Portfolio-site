@@ -20,6 +20,7 @@ import App from './App';
 /* Global styles — must be imported here so Tailwind + custom CSS are bundled */
 import './index.css';
 import './styles/glass.css';
+import './styles/themes.css';
 
 /**
  * Mount the React app.
