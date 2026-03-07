@@ -13,6 +13,7 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { PhilosophyCard } from '../components/ui/PhilosophyCard';
 import { philosophyItems } from '../data/philosophy';
 import { AnimatedPage } from '../components/layout/AnimatedPage';
+import { Terminal } from '../components/ui/Terminal';
 
 const TIMELINE = [
     { year: '2022', title: 'Started the Journey', description: 'Opened VS Code for the first time. Closed it. Opened it again. Still here.' },
@@ -32,20 +33,9 @@ export const AboutPage: React.FC = () => (
         {/* ── Hero Banner ── */}
         <section className="px-6 sm:px-8 py-20 bg-white border-b border-neutral-200">
             <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                {/* Portrait */}
-                <div className="lg:col-span-5">
-                    <div className="relative overflow-hidden bg-neutral-100 rounded-2xl aspect-[4/5]">
-                        <div className="w-full h-full bg-gradient-to-br from-neutral-200 via-neutral-100 to-neutral-300 flex items-center justify-center">
-                            <div className="text-center space-y-4">
-                                <div className="w-32 h-32 mx-auto rounded-full bg-neutral-900 flex items-center justify-center">
-                                    <span className="text-white text-4xl font-bold">HM</span>
-                                </div>
-                                <p className="text-xs text-neutral-400 font-mono">
-                                    {'//'} photo loading...<br />just kidding, I&apos;m camera shy
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                {/* Terminal / Portrait Area */}
+                <div className="lg:col-span-5 h-[400px]">
+                    <Terminal />
                 </div>
 
                 {/* Bio */}
