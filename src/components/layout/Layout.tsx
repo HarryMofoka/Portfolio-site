@@ -21,6 +21,7 @@ import { Navbar } from './Navbar';
 import { SideRail } from './SideRail';
 import { Footer } from './Footer';
 import { EasterEgg } from '../ui/EasterEgg';
+import { MatrixRain } from '../ui/MatrixRain';
 import { ThemeSwitcher } from '../ui/ThemeSwitcher';
 import { useLensMagnify } from '../../hooks/useLensMagnify';
 
@@ -52,6 +53,9 @@ export const Layout: React.FC = () => {
                     <Outlet key={location.pathname} />
                 </AnimatePresence>
             </main>
+
+            {/* Matrix Digital Rain Overlay */}
+            <MatrixRain />
 
             {/* Secret Konami Code Easter Egg */}
             <EasterEgg />

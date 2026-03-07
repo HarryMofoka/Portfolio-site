@@ -97,3 +97,66 @@ html {
 .lens-magnify {
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* ─── Matrix Easter Egg Global Overrides ────────────────────────── */
+/* When the matrix theme is active, hijack the entire UI */
+
+html[data-theme="matrix"] body {
+  background-color: #000 !important;
+  color: #00ff41 !important;
+}
+
+html[data-theme="matrix"] * {
+  border-color: #00ff41 !important;
+}
+
+/* Strip all background colors from structural elements so rain shows through */
+html[data-theme="matrix"] .bg-white,
+html[data-theme="matrix"] .bg-neutral-50,
+html[data-theme="matrix"] .bg-neutral-100,
+html[data-theme="matrix"] .bg-neutral-200,
+html[data-theme="matrix"] .bg-neutral-800,
+html[data-theme="matrix"] .bg-neutral-900,
+html[data-theme="matrix"] .bg-neutral-950,
+html[data-theme="matrix"] .bg-indigo-50,
+html[data-theme="matrix"] .bg-amber-50,
+html[data-theme="matrix"] .bg-blue-50,
+html[data-theme="matrix"] .bg-orange-50,
+html[data-theme="matrix"] .bg-green-50,
+html[data-theme="matrix"] main {
+  background-color: transparent !important;
+}
+
+/* Force text colors to terminal green */
+html[data-theme="matrix"] .text-neutral-900,
+html[data-theme="matrix"] .text-neutral-800,
+html[data-theme="matrix"] .text-neutral-700,
+html[data-theme="matrix"] .text-neutral-600,
+html[data-theme="matrix"] .text-neutral-500,
+html[data-theme="matrix"] .text-neutral-400,
+html[data-theme="matrix"] .text-indigo-700,
+html[data-theme="matrix"] .text-amber-700,
+html[data-theme="matrix"] .text-blue-700,
+html[data-theme="matrix"] .text-orange-700,
+html[data-theme="matrix"] .text-green-700,
+html[data-theme="matrix"] .text-white {
+  color: #00ff41 !important;
+}
+
+html[data-theme="matrix"] svg {
+  color: #00ff41 !important;
+}
+
+/* Make glass elements feel like retro terminals */
+html[data-theme="matrix"] .glass-nav,
+html[data-theme="matrix"] .glass-panel {
+  background: rgba(0, 20, 0, 0.7) !important;
+  border: 1px solid #00ff41 !important;
+  box-shadow: 0 0 10px rgba(0, 255, 65, 0.2) !important;
+}
+
+/* Hover states */
+html[data-theme="matrix"] .hover\:bg-neutral-100:hover,
+html[data-theme="matrix"] .hover\:bg-neutral-900:hover {
+  background-color: rgba(0, 255, 65, 0.2) !important;
+}
