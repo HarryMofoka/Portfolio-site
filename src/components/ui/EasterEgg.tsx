@@ -4,20 +4,36 @@
  * (Up, Up, Down, Down, Left, Right, Left, Right, B, A)
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Terminal, X, Code2, Coffee, Bug } from 'lucide-react';
 import { useKonamiCode } from '../../hooks/useKonamiCode';
 import { useTheme } from '../../context/ThemeContext';
 
 export const EasterEgg: React.FC = () => {
-    const { setEasterEggActive } = useTheme();
+    const { isEasterEggActive, setEasterEggActive } = useTheme();
     const [isActive, setIsActive] = useState(false);
 
     useKonamiCode(() => {
-        setIsActive(true);
-        setEasterEggActive(true);
+        // Toggle the matrix theme
+        if (!isEasterEggActive) {
+            setIsActive(true);
+            setEasterEggActive(true);
+        } else {
+            setIsActive(false);
+            setEasterEggActive(false);
+        }
     });
+
+    // Auto-dismiss the pop-up text after 5 seconds to let users enjoy the Matrix mode
+    useEffect(() => {
+        if (isActive) {
+            const timer = setTimeout(() => {
+                setIsActive(false);
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [isActive]);
 
     const handleClose = () => {
         setIsActive(false);
