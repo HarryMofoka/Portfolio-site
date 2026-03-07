@@ -17,6 +17,8 @@ interface ThemeContextValue {
     setThemeById: (id: string) => void;
     isEasterEggActive: boolean;
     setEasterEggActive: (active: boolean) => void;
+    isSiteWiped: boolean;
+    setSiteWiped: (wiped: boolean) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -30,6 +32,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
 
     const [isEasterEggActive, setEasterEggActive] = useState(false);
+    const [isSiteWiped, setSiteWiped] = useState(false);
 
     // If easter egg is active, force the matrix theme.
     // Otherwise, use the saved theme (or default to light).
@@ -48,7 +51,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }, [theme.id]);
 
     return (
-        <ThemeContext.Provider value={{ theme, setThemeById, isEasterEggActive, setEasterEggActive }}>
+        <ThemeContext.Provider value={{
+            theme, setThemeById,
+            isEasterEggActive, setEasterEggActive,
+            isSiteWiped, setSiteWiped
+        }}>
             {children}
         </ThemeContext.Provider>
     );

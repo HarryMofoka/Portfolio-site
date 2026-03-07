@@ -22,6 +22,7 @@ import { SideRail } from './SideRail';
 import { Footer } from './Footer';
 import { EasterEgg } from '../ui/EasterEgg';
 import { MatrixRain } from '../ui/MatrixRain';
+import { SiteWipe } from '../ui/SiteWipe';
 import { ThemeSwitcher } from '../ui/ThemeSwitcher';
 import { useLensMagnify } from '../../hooks/useLensMagnify';
 
@@ -59,6 +60,9 @@ export const Layout: React.FC = () => {
 
             {/* Secret Konami Code Easter Egg */}
             <EasterEgg />
+
+            {/* Fake Site Deletion Easter Egg */}
+            <SiteWipe />
 
             <Footer />
             <ThemeSwitcher />

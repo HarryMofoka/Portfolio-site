@@ -7,6 +7,7 @@
  */
 
 import React, { useState, useRef, useEffect } from 'react';
+import { useTheme } from '../../context/ThemeContext';
 
 interface TerminalLine {
     id: number;
@@ -39,6 +40,7 @@ const COMMANDS: Record<string, () => React.ReactNode> = {
 };
 
 export const Terminal: React.FC = () => {
+    const { setSiteWiped } = useTheme();
     const [input, setInput] = useState('');
     const [lines, setLines] = useState<TerminalLine[]>([
         { id: 0, type: 'system', content: 'Welcome to harry.dev terminal.' },
@@ -67,6 +69,15 @@ export const Terminal: React.FC = () => {
 
         if (cmd === 'clear') {
             setLines([]);
+            return;
+        }
+
+        if (cmd === 'sudo rm -rf /') {
+            newLines.push({ id: Date.now() + 1, type: 'system', content: 'Executing command...' });
+            setLines(newLines);
+            setTimeout(() => {
+                setSiteWiped(true);
+            }, 800);
             return;
         }
 
