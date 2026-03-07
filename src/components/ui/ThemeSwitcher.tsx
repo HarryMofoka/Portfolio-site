@@ -37,8 +37,8 @@ export const ThemeSwitcher: React.FC = () => {
             {/* Theme options panel */}
             <div
                 className={`absolute bottom-16 right-0 w-56 rounded-2xl p-3 mb-2 transition-all duration-300 origin-bottom-right ${isOpen
-                        ? 'opacity-100 scale-100 pointer-events-auto'
-                        : 'opacity-0 scale-90 pointer-events-none'
+                    ? 'opacity-100 scale-100 pointer-events-auto'
+                    : 'opacity-0 scale-90 pointer-events-none'
                     }`}
                 style={{
                     background: 'rgba(30, 30, 30, 0.85)',
@@ -59,8 +59,8 @@ export const ThemeSwitcher: React.FC = () => {
                                 key={t.id}
                                 onClick={() => { setThemeById(t.id); setIsOpen(false); }}
                                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left ${isActive
-                                        ? 'bg-white/10'
-                                        : 'hover:bg-white/5'
+                                    ? 'bg-white/10'
+                                    : 'hover:bg-white/5'
                                     }`}
                             >
                                 {/* Color swatch */}
@@ -90,10 +90,10 @@ export const ThemeSwitcher: React.FC = () => {
                 onClick={() => setIsOpen(!isOpen)}
                 className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer"
                 style={{
-                    background: 'rgba(30, 30, 30, 0.85)',
+                    background: 'rgba(30, 30, 30, 0.55)',
                     backdropFilter: 'blur(16px)',
                     WebkitBackdropFilter: 'blur(16px)',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    border: '1px solid rgba(255,255,255,0.18)',
                     boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
                     transform: isOpen ? 'rotate(30deg)' : 'rotate(0deg)',
                 }}
