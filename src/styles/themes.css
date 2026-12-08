@@ -150,9 +150,9 @@
     background: rgba(139, 92, 246, 0.5);
 }
 
-/* Portrait placeholder */
-[data-theme="glass"] .aspect-\[4\/5\] .bg-neutral-900 {
-    background-color: rgba(139, 92, 246, 0.6);
+/* Mobile drawer contrast on Glass theme */
+[data-theme="glass"] .mobile-nav-drawer {
+    background-color: rgba(15, 6, 40, 0.96);
 }
 
 /* Dividers */
@@ -327,13 +327,9 @@
     background: rgba(212, 175, 55, 0.45);
 }
 
-/* Portrait */
-[data-theme="midnight"] .aspect-\[4\/5\] .bg-neutral-900 {
-    background-color: #d4af37;
-}
-
-[data-theme="midnight"] .aspect-\[4\/5\] .bg-neutral-900 .text-white {
-    color: #0c0c0c;
+/* Mobile drawer contrast on Midnight theme */
+[data-theme="midnight"] .mobile-nav-drawer {
+    background-color: rgba(12, 12, 12, 0.96);
 }
 
 /* Dividers */
@@ -549,10 +545,10 @@
     background: rgba(0, 255, 65, 0.3);
 }
 
-/* Portrait */
-[data-theme="cyber"] .aspect-\[4\/5\] .bg-neutral-900 {
-    background-color: rgba(0, 255, 65, 0.2);
-    border: 1px solid rgba(0, 255, 65, 0.3);
+/* Mobile drawer contrast on Cyber & Matrix themes */
+[data-theme="cyber"] .mobile-nav-drawer,
+[data-theme="matrix"] .mobile-nav-drawer {
+    background-color: rgba(5, 5, 5, 0.96);
 }
 
 /* Dividers */

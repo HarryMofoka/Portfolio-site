@@ -22,13 +22,28 @@ const FAKE_DIRECTORIES = [
 ];
 
 export const SiteWipe: React.FC = () => {
-    const { isSiteWiped } = useTheme();
+    const { isSiteWiped, setSiteWiped } = useTheme();
     const [logs, setLogs] = useState<string[]>([]);
     const [isFinished, setIsFinished] = useState(false);
     const bottomRef = useRef<HTMLDivElement>(null);
 
+    const handleRestore = () => {
+        setLogs([]);
+        setIsFinished(false);
+        setSiteWiped(false);
+    };
+
     useEffect(() => {
-        if (!isSiteWiped) return;
+        if (!isSiteWiped) {
+            setLogs([]);
+            setIsFinished(false);
+            return undefined;
+        }
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') handleRestore();
+        };
+        window.addEventListener('keydown', onKeyDown);
 
         let index = 0;
         let fileIndex = 0;
@@ -67,6 +82,7 @@ export const SiteWipe: React.FC = () => {
         }, 35); // Very fast interval
 
         return () => {
+            window.removeEventListener('keydown', onKeyDown);
             clearInterval(logInterval);
             clearInterval(scrollInterval);
         };
@@ -76,12 +92,18 @@ export const SiteWipe: React.FC = () => {
 
     if (isFinished) {
         return (
-            <div className="fixed inset-0 z-[100] bg-black text-white font-mono flex items-center justify-center pointer-events-auto">
+            <div role="dialog" aria-modal="true" aria-label="System recovery screen" className="fixed inset-0 z-[100] bg-black text-white font-mono flex items-center justify-center pointer-events-auto p-6">
                 <div className="text-center space-y-4">
-                    <p className="text-red-500 font-bold mb-8">FATAL ERROR</p>
+                    <p className="text-red-500 font-bold mb-6">FATAL ERROR</p>
                     <p>System destroyed.</p>
-                    <p>Please reload the universe.</p>
-                    <p className="animate-pulse">_</p>
+                    <p className="text-neutral-400 text-sm">Just kidding — click below or press Escape to restore.</p>
+                    <button
+                        type="button"
+                        onClick={handleRestore}
+                        className="mt-6 px-6 py-2.5 rounded-lg bg-green-500 text-black font-bold text-xs uppercase tracking-widest hover:bg-green-400 transition-colors"
+                    >
+                        Restore System
+                    </button>
                 </div>
             </div>
         );

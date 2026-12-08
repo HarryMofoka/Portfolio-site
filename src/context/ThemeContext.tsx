@@ -31,18 +31,33 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         catch { return 'light'; }
     });
 
-    const [isEasterEggActive, setEasterEggActive] = useState(false);
+    const [isEasterEggActive, setEasterEggActiveState] = useState<boolean>(() => {
+        try { return localStorage.getItem(STORAGE_KEY) === 'matrix'; }
+        catch { return false; }
+    });
     const [isSiteWiped, setSiteWiped] = useState(false);
 
-    // If easter egg is active, force the matrix theme.
-    // Otherwise, use the saved theme (or default to light).
-    const theme = isEasterEggActive
+    // Unified Matrix state: active when Konami easter egg or saved matrix theme is enabled
+    const isMatrixActive = isEasterEggActive || themeId === 'matrix';
+    const theme = isMatrixActive
         ? (themes.find((t) => t.id === 'matrix') ?? themes[0])
         : (themes.find((t) => t.id === themeId) ?? themes[0]);
 
     const setThemeById = useCallback((id: string) => {
         setThemeId(id);
+        setEasterEggActiveState(id === 'matrix');
         try { localStorage.setItem(STORAGE_KEY, id); } catch { /* storage full */ }
+    }, []);
+
+    const setEasterEggActive = useCallback((active: boolean) => {
+        setEasterEggActiveState(active);
+        if (!active) {
+            setThemeId((prev) => {
+                const next = prev === 'matrix' ? 'light' : prev;
+                try { localStorage.setItem(STORAGE_KEY, next); } catch { /* storage full */ }
+                return next;
+            });
+        }
     }, []);
 
     /* Apply data-theme attribute to <html> for CSS selectors */
@@ -53,7 +68,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return (
         <ThemeContext.Provider value={{
             theme, setThemeById,
-            isEasterEggActive, setEasterEggActive,
+            isEasterEggActive: isMatrixActive, setEasterEggActive,
             isSiteWiped, setSiteWiped
         }}>
             {children}

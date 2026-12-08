@@ -24,17 +24,17 @@ export const Navbar: React.FC = () => {
     const { pathname } = useLocation();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-    // Lock body scroll when mobile menu is open
+    // Lock body scroll and listen for Escape when mobile menu is open
     useEffect(() => {
-        if (isMobileMenuOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
-
-        // Cleanup in case component unmounts while menu is open
+        if (!isMobileMenuOpen) return undefined;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setIsMobileMenuOpen(false);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        document.body.style.overflow = 'hidden';
         return () => {
-            document.body.style.overflow = 'unset';
+            window.removeEventListener('keydown', onKeyDown);
+            document.body.style.overflow = '';
         };
     }, [isMobileMenuOpen]);
 
@@ -78,11 +78,14 @@ export const Navbar: React.FC = () => {
 
                     {/* Mobile Hamburger Trigger */}
                     <button
+                        type="button"
                         className="lg:hidden p-2 -mr-2 text-neutral-900 pointer-events-auto z-50 hover:bg-neutral-100 rounded-full transition-colors relative"
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        aria-label="Toggle mobile menu"
+                        aria-label={isMobileMenuOpen ? 'Close mobile menu' : 'Open mobile menu'}
+                        aria-expanded={isMobileMenuOpen}
+                        aria-controls="portfolio-mobile-drawer"
                     >
-                        {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                        {isMobileMenuOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <Menu className="w-6 h-6" aria-hidden="true" />}
                     </button>
                 </div>
             </header>
@@ -91,11 +94,15 @@ export const Navbar: React.FC = () => {
             <AnimatePresence>
                 {isMobileMenuOpen && (
                     <motion.div
+                        id="portfolio-mobile-drawer"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Mobile navigation"
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
                         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                        className="fixed inset-0 z-40 lg:hidden bg-white/95 backdrop-blur-xl flex flex-col justify-center items-center pointer-events-auto"
+                        className="mobile-nav-drawer fixed inset-0 z-40 lg:hidden bg-white/95 backdrop-blur-xl flex flex-col justify-center items-center pointer-events-auto"
                     >
                         <nav className="flex flex-col items-center gap-8 text-xl font-medium tracking-wide">
                             {NAV_LINKS.map((link) => (

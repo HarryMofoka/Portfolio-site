@@ -129,12 +129,12 @@ export const Terminal: React.FC = () => {
                     <input
                         ref={inputRef}
                         type="text"
+                        aria-label="Terminal command input"
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         className="flex-1 bg-transparent outline-none border-none text-neutral-300 caret-neutral-300"
-                        autoFocus
                         autoComplete="off"
-                        spellCheck="false"
+                        spellCheck={false}
                     />
                 </form>
                 {/* Scroll anchor */}

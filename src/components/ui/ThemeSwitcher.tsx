@@ -1,47 +1,48 @@
-/**
- * @file components/ui/ThemeSwitcher.tsx
- * @description Floating theme picker — lets users switch between 4 visual themes.
- *
- * DESIGN:
- *   - Fixed bottom-right button (Palette icon)
- *   - Click to expand a floating panel with theme swatches
- *   - Each swatch shows the theme's accent + bg color
- *   - Selected theme gets a ring indicator
- *   - Panel has glass morphism styling
- *   - Smooth open/close animation
- */
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Palette, Check } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { themes } from '../../themes/themeDefinitions';
 
 export const ThemeSwitcher: React.FC = () => {
-    const { theme, setThemeById } = useTheme();
+    const { theme, setThemeById, isEasterEggActive } = useTheme();
     const [isOpen, setIsOpen] = useState(false);
     const panelRef = useRef<HTMLDivElement>(null);
 
-    /** Close panel when clicking outside */
+    // Hide secret 'matrix' theme in the picker unless unlocked via Konami code
+    const visibleThemes = themes.filter((t) => t.id !== 'matrix' || isEasterEggActive);
+
     useEffect(() => {
+        if (!isOpen) return undefined;
         function handleClickOutside(e: MouseEvent) {
             if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
                 setIsOpen(false);
             }
         }
-        if (isOpen) document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        function handleKeyDown(e: KeyboardEvent) {
+            if (e.key === 'Escape') setIsOpen(false);
+        }
+        document.addEventListener('mousedown', handleClickOutside);
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            window.removeEventListener('keydown', handleKeyDown);
+        };
     }, [isOpen]);
 
     return (
         <div ref={panelRef} className="fixed bottom-6 right-6 z-50">
-            {/* Theme options panel */}
             <div
-                className={`absolute bottom-16 right-0 w-56 rounded-2xl p-3 mb-2 transition-all duration-300 origin-bottom-right ${isOpen
-                    ? 'opacity-100 scale-100 pointer-events-auto'
-                    : 'opacity-0 scale-90 pointer-events-none'
-                    }`}
+                id="theme-switcher-panel"
+                role="menu"
+                aria-label="Theme options"
+                aria-hidden={!isOpen}
+                className={`absolute bottom-16 right-0 w-56 rounded-2xl p-3 mb-2 transition-all duration-300 origin-bottom-right ${
+                    isOpen
+                        ? 'opacity-100 scale-100 pointer-events-auto'
+                        : 'opacity-0 scale-90 pointer-events-none'
+                }`}
                 style={{
-                    background: 'rgba(30, 30, 30, 0.85)',
+                    background: 'rgba(30, 30, 30, 0.9)',
                     backdropFilter: 'blur(20px)',
                     WebkitBackdropFilter: 'blur(20px)',
                     border: '1px solid rgba(255,255,255,0.1)',
@@ -52,18 +53,24 @@ export const ThemeSwitcher: React.FC = () => {
                     Choose Theme
                 </p>
                 <div className="space-y-1">
-                    {themes.map((t) => {
+                    {visibleThemes.map((t) => {
                         const isActive = theme.id === t.id;
                         return (
                             <button
                                 key={t.id}
-                                onClick={() => { setThemeById(t.id); setIsOpen(false); }}
-                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left ${isActive
-                                    ? 'bg-white/10'
-                                    : 'hover:bg-white/5'
-                                    }`}
+                                type="button"
+                                role="menuitemradio"
+                                aria-checked={isActive}
+                                aria-pressed={isActive}
+                                tabIndex={isOpen ? 0 : -1}
+                                onClick={() => {
+                                    setThemeById(t.id);
+                                    setIsOpen(false);
+                                }}
+                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left ${
+                                    isActive ? 'bg-white/10' : 'hover:bg-white/5'
+                                }`}
                             >
-                                {/* Color swatch */}
                                 <div
                                     className="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center"
                                     style={{
@@ -72,9 +79,8 @@ export const ThemeSwitcher: React.FC = () => {
                                         boxShadow: isActive ? `0 0 12px ${t.preview.accent}40` : 'none',
                                     }}
                                 >
-                                    {isActive && <Check className="w-3.5 h-3.5" style={{ color: t.preview.accent }} />}
+                                    {isActive && <Check className="w-3.5 h-3.5" style={{ color: t.preview.accent }} aria-hidden="true" />}
                                 </div>
-                                {/* Label */}
                                 <div>
                                     <div className="text-sm font-medium text-white">{t.name}</div>
                                     <div className="text-[10px] text-neutral-400 font-mono">{t.description}</div>
@@ -85,9 +91,13 @@ export const ThemeSwitcher: React.FC = () => {
                 </div>
             </div>
 
-            {/* Toggle button */}
             <button
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
+                aria-label="Choose theme"
+                aria-expanded={isOpen}
+                aria-haspopup="menu"
+                aria-controls="theme-switcher-panel"
                 className="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer"
                 style={{
                     background: 'rgba(30, 30, 30, 0.55)',
@@ -97,9 +107,8 @@ export const ThemeSwitcher: React.FC = () => {
                     boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
                     transform: isOpen ? 'rotate(30deg)' : 'rotate(0deg)',
                 }}
-                aria-label="Choose theme"
             >
-                <Palette className="w-5 h-5 text-white" />
+                <Palette className="w-5 h-5 text-white" aria-hidden="true" />
             </button>
         </div>
     );

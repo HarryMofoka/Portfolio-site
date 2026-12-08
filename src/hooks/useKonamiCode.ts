@@ -1,10 +1,10 @@
 /**
  * @file hooks/useKonamiCode.ts
- * @description Listens for the classic Konami Code sequence.
+ * @description Listens for the classic Konami Code sequence:
  * Up, Up, Down, Down, Left, Right, Left, Right, B, A
  */
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 const KONAMI_CODE = [
     'ArrowUp',
@@ -20,29 +20,21 @@ const KONAMI_CODE = [
 ];
 
 export const useKonamiCode = (callback: () => void) => {
-    const [sequence, setSequence] = useState<string[]>([]);
+    const sequenceRef = useRef<string[]>([]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            setSequence((prev) => {
-                const nextSequence = [...prev, e.key];
+            const rolling = [...sequenceRef.current, e.key].slice(-KONAMI_CODE.length);
+            const isMatch =
+                rolling.length === KONAMI_CODE.length &&
+                rolling.every((key, i) => key.toLowerCase() === KONAMI_CODE[i].toLowerCase());
 
-                // If the sequence matches the end of what we typed so far...
-                // Actually, just keep a rolling window of the last 10 keys:
-                const rollingSequence = nextSequence.slice(-KONAMI_CODE.length);
-
-                // Convert to lowercase to be safer with B and A
-                const isMatch = rollingSequence.every(
-                    (key, i) => key.toLowerCase() === KONAMI_CODE[i].toLowerCase()
-                );
-
-                if (isMatch) {
-                    callback();
-                    return []; // Reset after trigger
-                }
-
-                return rollingSequence;
-            });
+            if (isMatch) {
+                sequenceRef.current = [];
+                callback();
+            } else {
+                sequenceRef.current = rolling;
+            }
         };
 
         window.addEventListener('keydown', handleKeyDown);

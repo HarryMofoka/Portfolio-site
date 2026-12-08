@@ -65,7 +65,17 @@ export const ThreeBackground: React.FC = () => {
         const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
         camera.position.z = 30; // Pull back to see the full torus knot
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        const prefersReduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+        let renderer: THREE.WebGLRenderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        } catch {
+            // Gracefully degrade when WebGL is unavailable
+            return;
+        }
         renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setClearColor(theme.three.clearColor, theme.three.clearAlpha);
@@ -121,22 +131,24 @@ export const ThreeBackground: React.FC = () => {
         // torusKnot.add(sparks); // Parent to torus so they rotate together
 
         // For more complex per-spark animation, we'll use individual meshes
-        const sparks: { mesh: THREE.Mesh; speed: number; angle: number; radius: number; }[] = [];
+        const sparks: { mesh: THREE.Mesh; speed: number; angle: number; radius: number; baseY: number; }[] = [];
         for (let i = 0; i < sparkCount; i++) {
             const sparkMesh = new THREE.Mesh(sparkGeo, sparkMat);
+            const initialY = (Math.random() - 0.5) * 20;
             sparkMesh.position.set(
                 (Math.random() - 0.5) * 20,
-                (Math.random() - 0.5) * 20,
+                initialY,
                 (Math.random() - 0.5) * 20
             );
-            sparkMesh.scale.setScalar(Math.random() * 0.5 + 0.5); // Random initial size
-            scene.add(sparkMesh); // Add to scene directly, not parented to torusKnot
+            sparkMesh.scale.setScalar(Math.random() * 0.5 + 0.5);
+            scene.add(sparkMesh);
 
             sparks.push({
                 mesh: sparkMesh,
-                speed: 0.005 + Math.random() * 0.01, // Random orbital speed
-                angle: Math.random() * Math.PI * 2, // Random starting angle
-                radius: 5 + Math.random() * 10, // Random orbital radius
+                speed: 0.005 + Math.random() * 0.01,
+                angle: Math.random() * Math.PI * 2,
+                radius: 5 + Math.random() * 10,
+                baseY: initialY,
             });
         }
 
@@ -208,8 +220,8 @@ export const ThreeBackground: React.FC = () => {
         let mouseY = 0;
         let targetMouseX = 0;
         let targetMouseY = 0;
-        const windowHalfX = window.innerWidth / 2;
-        const windowHalfY = window.innerHeight / 2;
+        let windowHalfX = Math.max(window.innerWidth / 2, 1);
+        let windowHalfY = Math.max(window.innerHeight / 2, 1);
 
         function onMouseMove(e: MouseEvent): void {
             mouseX = (e.clientX - windowHalfX) / windowHalfX; // Normalize to -1 to 1
@@ -246,14 +258,9 @@ export const ThreeBackground: React.FC = () => {
                 const newX = Math.cos(spark.angle) * spark.radius;
                 const newZ = Math.sin(spark.angle) * spark.radius;
 
-                spark.mesh.position.set(
-                    newX,
-                    spark.mesh.position.y, // Maintain original float height
-                    newZ
-                );
-
-                // Add slight bobbing motion
-                spark.mesh.position.y += Math.sin(Date.now() * 0.002 + spark.angle) * 0.01 * speedMultiplier;
+                // Anchor vertical bobbing around baseY to prevent cumulative drift
+                const bobY = spark.baseY + Math.sin(Date.now() * 0.002 + spark.angle) * 0.6;
+                spark.mesh.position.set(newX, bobY, newZ);
 
                 // Make sparks rotate on their own axes wildly if matrix mode is on
                 if (isMatrix) {
@@ -280,7 +287,11 @@ export const ThreeBackground: React.FC = () => {
             renderer.render(scene, camera);
         };
 
-        animate();
+        if (prefersReduced) {
+            renderer.render(scene, camera);
+        } else {
+            animate();
+        }
 
         /* ─── Resize Handler ─── */
         function onResize(): void {
@@ -288,9 +299,12 @@ export const ThreeBackground: React.FC = () => {
             if (!el) return;
             width = el.clientWidth;
             height = el.clientHeight;
+            windowHalfX = Math.max(window.innerWidth / 2, 1);
+            windowHalfY = Math.max(window.innerHeight / 2, 1);
             camera.aspect = width / height;
             camera.updateProjectionMatrix();
             renderer.setSize(width, height);
+            if (prefersReduced) renderer.render(scene, camera);
         }
 
         window.addEventListener('resize', onResize);

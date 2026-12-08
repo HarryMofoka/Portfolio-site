@@ -30,7 +30,7 @@ export const Layout: React.FC = () => {
     const sideRailRef = useRef<HTMLElement>(null);
     const location = useLocation();
 
-    useLensMagnify(sideRailRef);
+    useLensMagnify(sideRailRef, location.pathname);
 
     /**
      * Scroll to top on every navigation.
