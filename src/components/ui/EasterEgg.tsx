@@ -25,15 +25,24 @@ export const EasterEgg: React.FC = () => {
         }
     });
 
-    // Auto-dismiss the pop-up text after 5 seconds to let users enjoy the Matrix mode
+    // Auto-dismiss pop-up after 5s and support Escape key close
     useEffect(() => {
-        if (isActive) {
-            const timer = setTimeout(() => {
+        if (!isActive) return undefined;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
                 setIsActive(false);
-            }, 5000);
-            return () => clearTimeout(timer);
-        }
-    }, [isActive]);
+                setEasterEggActive(false);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        const timer = setTimeout(() => {
+            setIsActive(false);
+        }, 5000);
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            clearTimeout(timer);
+        };
+    }, [isActive, setEasterEggActive]);
 
     const handleClose = () => {
         setIsActive(false);
@@ -55,6 +64,9 @@ export const EasterEgg: React.FC = () => {
 
                     {/* Modal */}
                     <motion.div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Secret system access unlocked"
                         initial={{ scale: 0.9, opacity: 0, y: 20 }}
                         animate={{ scale: 1, opacity: 1, y: 0 }}
                         exit={{ scale: 0.95, opacity: 0, y: 10 }}
@@ -63,14 +75,16 @@ export const EasterEgg: React.FC = () => {
                         {/* Header */}
                         <div className="flex items-center justify-between px-4 py-3 bg-neutral-950 border-b border-neutral-800">
                             <div className="flex items-center gap-2 text-green-400">
-                                <Terminal className="w-4 h-4" />
+                                <Terminal className="w-4 h-4" aria-hidden="true" />
                                 <span className="text-xs font-bold tracking-widest uppercase">Secret System Access</span>
                             </div>
                             <button
+                                type="button"
+                                aria-label="Close secret access modal"
                                 onClick={handleClose}
                                 className="p-1 text-neutral-500 hover:text-white transition-colors rounded-lg hover:bg-neutral-800"
                             >
-                                <X className="w-4 h-4" />
+                                <X className="w-4 h-4" aria-hidden="true" />
                             </button>
                         </div>
 

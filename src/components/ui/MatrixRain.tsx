@@ -11,6 +11,9 @@ export const MatrixRain: React.FC = () => {
 
     useEffect(() => {
         if (!isEasterEggActive) return;
+        if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
 
         const canvas = canvasRef.current;
         if (!canvas) return;
