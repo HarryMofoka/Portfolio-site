@@ -85,14 +85,20 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                 </div>
 
                 {/* CTA link */}
-                <a
-                    href={project.projectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:text-blue-600 transition-colors border-b border-transparent hover:border-blue-600 pb-0.5"
-                >
-                    View Project <ArrowRight className="w-4 h-4" />
-                </a>
+                {project.projectUrl && project.projectUrl !== '#' ? (
+                    <a
+                        href={project.projectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:text-blue-600 transition-colors border-b border-transparent hover:border-blue-600 pb-0.5"
+                    >
+                        View Project <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                ) : (
+                    <span className="inline-flex items-center gap-2 text-sm font-mono text-neutral-400">
+                        Case Study Coming Soon
+                    </span>
+                )}
             </div>
 
             {/* ── Image Column ── */}

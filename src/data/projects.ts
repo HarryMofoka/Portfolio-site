@@ -30,7 +30,7 @@ export const projects: Project[] = [
         imageUrl:
             'https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=800&h=600&fit=crop',
         imageAlt: 'AI Resume Analyzer project screenshot',
-        projectUrl: '#',
+        projectUrl: 'https://github.com/HarryMofoka/anyResume-AI',
         layout: 'left',
     },
     {
@@ -47,7 +47,7 @@ export const projects: Project[] = [
         imageUrl:
             'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=600&fit=crop',
         imageAlt: 'Business web systems dashboard screenshot',
-        projectUrl: '#',
+        projectUrl: 'https://github.com/HarryMofoka/BioNex-LIMS',
         layout: 'right',
     },
     {
@@ -64,7 +64,7 @@ export const projects: Project[] = [
         imageUrl:
             'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=600&fit=crop',
         imageAlt: 'Collection of landing page designs',
-        projectUrl: '#',
+        projectUrl: 'https://github.com/HarryMofoka/ZENTR-LandingPage',
         layout: 'left',
     },
 ];

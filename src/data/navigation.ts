@@ -48,20 +48,3 @@ export const sideRailItems: NavItem[] = [
         icon: 'Mail',
     },
 ];
-
-/**
- * Top header navigation items shown in the hero section.
- * These are simpler — icon is unused, only label + href matter.
- */
-export const topNavItems: NavItem[] = [
-    { id: 'about', label: 'about', href: 'main-content', icon: '' },
-    { id: 'projects', label: 'projects', href: 'work', icon: '' },
-    {
-        id: 'linkedin',
-        label: 'LinkedIn',
-        href: 'https://www.linkedin.com/in/harry-mofoka/',
-        icon: '',
-        isExternal: true,
-    },
-    { id: 'contact', label: 'contact', href: 'contact', icon: '' },
-];
