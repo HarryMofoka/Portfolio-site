@@ -8,7 +8,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, Code2, Rocket, Share2 } from 'lucide-react';
+import { Code2 } from 'lucide-react';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { PhilosophyCard } from '../components/ui/PhilosophyCard';
 import { philosophyItems } from '../data/philosophy';

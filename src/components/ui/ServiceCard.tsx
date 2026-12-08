@@ -15,9 +15,9 @@
  * @param service - Service data object from data/services.ts
  */
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import * as Icons from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { Service } from '../../types';
 
 interface ServiceCardProps {

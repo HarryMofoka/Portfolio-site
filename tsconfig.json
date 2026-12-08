@@ -25,8 +25,8 @@
      * These catch bugs at compile time instead of runtime.
      */
         "strict": true,
-        "noUnusedLocals": false,
-        "noUnusedParameters": false,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
         "noFallthroughCasesInSwitch": true,
         "skipLibCheck": true
     },
